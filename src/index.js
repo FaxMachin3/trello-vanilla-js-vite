@@ -46,12 +46,15 @@ const render = () => {
     listElement.dataset.type = type;
     listElement.innerHTML = `
       <div class='list-top'>
-        <div class='list-title'>${title}</div>
-        <div class="remove-list"><button data-id=${id} data-action=${ACTION.REMOVE_LIST}>${SIGN.CROSS}</button></div>
+        <div class='list-title'></div>
+        <div class="remove-list"><button data-action=${ACTION.REMOVE_LIST}>${SIGN.CROSS}</button></div>
       </div>
       <div class="card-container"></div>
-      <div class="add-card"><button data-id=${id} data-action=${ACTION.ADD_CARD}>${SIGN.PLUS}</button></div>
+      <div class="add-card"><button data-action=${ACTION.ADD_CARD}>${SIGN.PLUS}</button></div>
     `;
+
+    listElement.querySelector(".list-title").textContent = title;
+    listElement.querySelectorAll("button[data-action]").forEach(button => { button.dataset.id = id; });
 
     if (!cards) continue;
 
@@ -66,14 +69,19 @@ const render = () => {
       cardElement.draggable = true;
       cardElement.innerHTML = `
         <div class='card-top'>
-          <div class='card-title'>${title}</div>
+          <div class='card-title'></div>
           <div class='card-cross'>
-            <button data-id=${id} data-card-id=${cardId} data-action=${ACTION.REMOVE_CARD}>${SIGN.CROSS}</button>
+            <button data-action=${ACTION.REMOVE_CARD}>${SIGN.CROSS}</button>
           </div>
         </div>
-        <p class='card-description'>${description}</p>
+        <p class='card-description'></p>
       `;
 
+      cardElement.querySelector(".card-title").textContent = title;
+      const removeButton = cardElement.querySelector("button");
+      removeButton.dataset.id = id;
+      removeButton.dataset.cardId = cardId;
+      cardElement.querySelector(".card-description").textContent = description;
       listElement.querySelector(".card-container").appendChild(cardElement);
     }
 
@@ -249,8 +257,12 @@ const onDragDrop = (e) => {
 };
 
 const onDomContentLoad = () => {
-  state = getFromLocalStore(APP_STATE);
-  render();
+  try {
+    state = getFromLocalStore(APP_STATE);
+    render();
+  } catch (error) {
+    content.textContent = error.message;
+  }
 };
 
 addListButton.addEventListener("click", onAddListClick);
@@ -262,3 +274,4 @@ content.addEventListener("dragenter", onDragEnter);
 content.addEventListener("dragleave", onDragLeave);
 content.addEventListener("drop", onDragDrop);
 addEventListener("DOMContentLoaded", onDomContentLoad);
+
