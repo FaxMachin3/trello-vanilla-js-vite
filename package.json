@@ -10,7 +10,10 @@
     "test:security": "node tests/security.cjs"
   },
   "devDependencies": {
-    "vite": "^4.4.5",
+    "vite": "^8.4.1",
     "jsdom": "26.1.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }
